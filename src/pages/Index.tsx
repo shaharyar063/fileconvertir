@@ -129,7 +129,8 @@ export default function Index() {
                     <p className="text-xs text-muted-foreground">{cat.count} conversions · {routes.length} pages</p>
                   </div>
                 </div>
-                <p className="mt-4 flex flex-wrap gap-1.5">
+                <p className="mt-4 text-[11px] font-black uppercase tracking-wider text-muted-foreground">Convert from</p>
+                <p className="mt-2 flex flex-wrap gap-1.5">
                   {cat.formats.map((f) => (
                     <Link
                       key={f.slug}
@@ -140,6 +141,22 @@ export default function Index() {
                     </Link>
                   ))}
                 </p>
+                {cat.targets.length > 0 && (
+                  <>
+                    <p className="mt-4 text-[11px] font-black uppercase tracking-wider text-muted-foreground">Convert to</p>
+                    <p className="mt-2 flex flex-wrap gap-1.5">
+                      {cat.targets.map((f) => (
+                        <Link
+                          key={f.slug}
+                          to={f.slug}
+                          className="rounded-md border border-border bg-background px-2 py-1 text-[11px] font-black text-foreground transition-colors hover:bg-brand hover:text-brand-foreground"
+                        >
+                          {f.label}
+                        </Link>
+                      ))}
+                    </p>
+                  </>
+                )}
               </div>
             );
           })}

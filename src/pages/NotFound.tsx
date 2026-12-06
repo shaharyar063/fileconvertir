@@ -18,7 +18,8 @@ const NotFound = () => {
   return (
     <div className="flex min-h-[60vh] items-center justify-center bg-background">
       <div className="text-center px-4">
-        <h1 className="mb-4 text-6xl font-black tracking-tight text-foreground"><span className="rounded-lg bg-brand px-3 text-brand-foreground">404</span></h1>
+        <p className="mb-4 text-6xl font-black tracking-tight"><span className="rounded-lg bg-brand px-3 text-brand-foreground">404</span></p>
+        <h1 className="mb-3 text-2xl font-black tracking-tight text-foreground">Page not found</h1>
         <p className="mb-6 text-base text-muted-foreground">
           Sorry, we could not find that page.
         </p>

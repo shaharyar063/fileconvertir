@@ -1,5 +1,5 @@
 import { conversionMap } from './conversion-map';
-import { getSourceFormatPage } from './converters';
+import { getFormatPageBySlug, getSourceFormatPage } from './converters';
 import { sitePath } from './site-url';
 
 /**
@@ -15,6 +15,8 @@ export interface ShellCategory {
   count: number;
   /** Source formats that have their own page, e.g. `png`. */
   formats: { slug: string; label: string }[];
+  /** Output formats that have their own "convert to X" page. */
+  targets: { slug: string; label: string }[];
 }
 
 const META: { key: ShellCategory['key']; label: string; tile: string }[] = [
@@ -33,7 +35,10 @@ export const SHELL_CATEGORIES: ShellCategory[] = META.map((m) => {
   const formats = conversionMap
     .filter((e) => e.category === m.key && getSourceFormatPage(e.source))
     .map((e) => ({ slug: sitePath(e.source), label: e.source.toUpperCase() }));
-  return { ...m, count, formats };
+  const targets = [...new Set(conversionMap.filter((e) => e.category === m.key).flatMap((e) => e.targets))]
+    .filter((t) => getFormatPageBySlug(`to-${t}`))
+    .map((t) => ({ slug: sitePath(`to-${t}`), label: t.toUpperCase() }));
+  return { ...m, count, formats, targets };
 });
 
 export const TOTAL_CONVERSIONS = SHELL_CATEGORIES.reduce((s, c) => s + c.count, 0);
