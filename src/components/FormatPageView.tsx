@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle } from 'lucide-react';
 import type { ConverterRoute } from '@/lib/converters';
 import type { FormatSEO } from '@/lib/seo/types';
+import type { PageSummary } from '@/lib/seo/summaries.generated';
 import { formatLabel } from '@/lib/format-label';
 import { sitePath } from '@/lib/site-url';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
@@ -25,7 +26,8 @@ export function FormatPageView({
   routes,
   tool,
 }: {
-  seo: FormatSEO;
+  /** Summary fields render at once; the rest follows when the guide text has loaded. */
+  seo: PageSummary & Partial<FormatSEO>;
   /** URL slug of this page, e.g. `png` or `to-pdf`. */
   path: string;
   /** The format this page is about. */
@@ -37,7 +39,7 @@ export function FormatPageView({
 }) {
   const label = formatLabel(format);
   const jsonLd = useMemo(
-    () => [
+    () => seo.faqs && [
       buildFAQSchema(seo.faqs),
       buildBreadcrumbSchema([
         { name: 'Home', url: absoluteUrl() },
@@ -62,10 +64,14 @@ export function FormatPageView({
 
       <div className="mt-6">{tool}</div>
 
+      {!seo.details && <div className="min-h-screen" aria-hidden="true" />}
+
+      {seo.details && (
       <section className="mt-14" aria-labelledby="about-format">
         <h2 id="about-format" className={H2}>What is {label}?</h2>
         <p className={`mt-4 ${PROSE}`}>{seo.details}</p>
       </section>
+      )}
 
       {seo.longDescription && (
         <section className="mt-12" aria-labelledby="converting">
@@ -92,6 +98,7 @@ export function FormatPageView({
         </section>
       )}
 
+      {seo.useCases && (
       <section className="mt-12" aria-labelledby="uses">
         <h2 id="uses" className={H2}>Common Uses</h2>
         <ul className="mt-4 space-y-3">
@@ -104,6 +111,9 @@ export function FormatPageView({
         </ul>
       </section>
 
+      )}
+
+      {seo.faqs && (
       <section className="mt-12" aria-labelledby="faq">
         <h2 id="faq" className={H2}>Frequently Asked Questions</h2>
         <Accordion type="single" collapsible className="mt-4">
@@ -115,6 +125,7 @@ export function FormatPageView({
           ))}
         </Accordion>
       </section>
+      )}
     </article>
   );
 }

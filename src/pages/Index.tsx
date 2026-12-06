@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { HeroConverter } from '@/components/HeroConverter';
 import { converterRoutes } from '@/lib/converters';
-import { getHomepageSEO } from '@/lib/seo-content';
+import { HOMEPAGE_SEO } from '@/lib/seo/homepage';
 import { ArrowUpRight } from 'lucide-react';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { SHELL_CATEGORIES } from '@/lib/shell-data';
@@ -12,7 +12,7 @@ import { absoluteUrl, sitePath } from '@/lib/site-url';
 import { useMemo, ReactNode } from 'react';
 import { HowItWorksFigure, CategoryBarsFigure, PrivacyPathFigure } from '@/components/HomeGraphics';
 
-const homeSeo = getHomepageSEO();
+const homeSeo = HOMEPAGE_SEO;
 const { howItWorks, comparison, limits } = homeSeo.content;
 
 const POPULAR = [

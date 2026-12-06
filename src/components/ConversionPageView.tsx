@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { getFormatPageBySlug, getSourceFormatPage, type ConverterRoute } from '@/lib/converters';
 import type { ConversionPage } from '@/lib/seo/pages/types';
+import type { PageSummary } from '@/lib/seo/summaries.generated';
 import { formatLabel } from '@/lib/format-label';
 import { getRelatedConverters } from '@/lib/site-navigation';
 import { sitePath } from '@/lib/site-url';
@@ -20,7 +21,17 @@ const PROSE = 'text-[15px] leading-7 text-foreground/80';
  * Conversion page: H1 + short description + tool, then exactly four content
  * sections (how to, understanding, why and when, FAQ) and related links.
  */
-export function ConversionPageView({ route, page }: { route: ConverterRoute; page: ConversionPage }) {
+export function ConversionPageView({
+  route,
+  summary,
+  page,
+}: {
+  route: ConverterRoute;
+  /** Heading and description: available at once, so the tool renders immediately. */
+  summary: PageSummary;
+  /** The long guide text, once it has loaded. */
+  page?: ConversionPage;
+}) {
   const source = formatLabel(route.sourceFormat);
   const target = formatLabel(route.targetFormat);
   const pair = `${source} to ${target}`;
@@ -40,21 +51,22 @@ export function ConversionPageView({ route, page }: { route: ConverterRoute; pag
       : 'Free Online File Converter';
 
   const jsonLd = useMemo(
-    () => [
-      buildHowToSchema(`How to convert ${pair}`, page.steps),
-      buildFAQSchema(page.faqs),
-      buildBreadcrumbSchema([
-        { name: 'Home', url: absoluteUrl() },
-        { name: `${source} converter`, url: absoluteUrl(route.sourceFormat) },
-        { name: page.heading, url: absoluteUrl(route.slug) },
-      ]),
-    ],
+    () =>
+      page && [
+        buildHowToSchema(`How to convert ${pair}`, page.steps),
+        buildFAQSchema(page.faqs),
+        buildBreadcrumbSchema([
+          { name: 'Home', url: absoluteUrl() },
+          { name: `${source} converter`, url: absoluteUrl(route.sourceFormat) },
+          { name: page.heading, url: absoluteUrl(route.slug) },
+        ]),
+      ],
     [page, pair, source, route],
   );
 
   useDocumentHead({
-    title: isGuidePair ? page.title : `${customTitle} — FileConvertir`,
-    description: isGuidePair ? page.metaDescription : 'Convert files in your browser. Nothing is uploaded.',
+    title: isGuidePair ? summary.title : `${customTitle} — FileConvertir`,
+    description: isGuidePair ? summary.metaDescription : 'Convert files in your browser. Nothing is uploaded.',
     canonical: absoluteUrl(route.slug),
     jsonLd: isGuidePair ? jsonLd : undefined,
     noindex: !isGuidePair,
@@ -65,11 +77,11 @@ export function ConversionPageView({ route, page }: { route: ConverterRoute; pag
       {/* Above the tool: the H1 and a short description only */}
       <header>
         <h1 className="text-[2rem] font-black leading-[1.05] tracking-[-0.03em] text-foreground md:text-5xl">
-          {isGuidePair ? page.heading : customTitle}
+          {isGuidePair ? summary.heading : customTitle}
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
           {isGuidePair
-            ? page.description
+            ? summary.description
             : 'Add your files, pick the output format and convert. Everything runs in your browser, so nothing is uploaded.'}
         </p>
       </header>
@@ -108,7 +120,9 @@ export function ConversionPageView({ route, page }: { route: ConverterRoute; pag
         </nav>
       )}
 
-      {isGuidePair && (
+      {isGuidePair && !page && <div className="min-h-screen" aria-hidden="true" />}
+
+      {isGuidePair && page && (
         <>
 
       {/* 1. How to */}

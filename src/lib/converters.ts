@@ -1,5 +1,5 @@
 import { conversionMap } from './conversion-map';
-import { CONVERSION_PAGES } from './seo/pages';
+import { SUMMARIES } from './seo/summaries.generated';
 
 export interface ConverterRoute {
   slug: string;
@@ -38,7 +38,7 @@ const allConversionPairs: ConverterRoute[] = conversionMap
     }))
   );
 
-const publishedSlugs = new Set<string>(Object.keys(CONVERSION_PAGES));
+const publishedSlugs = new Set<string>(Object.keys(SUMMARIES.pages));
 
 /**
  * Converter pages that exist as URLs: conversions with a page in

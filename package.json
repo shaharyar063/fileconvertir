@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "copy-ffmpeg": "node scripts/copy-ffmpeg.mjs",
-    "build": "vite build",
+    "gen:summaries": "node scripts/gen-summaries.mjs",
+    "build": "node scripts/gen-summaries.mjs && vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
