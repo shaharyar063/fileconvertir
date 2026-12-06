@@ -4,7 +4,7 @@ import { BrandLogo } from './BrandLogo';
 export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-border bg-background text-foreground">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-6">
+      <div className="mx-auto flex max-w-5xl lg:px-8 items-center justify-between gap-4 px-4 py-6">
         <Link
           to="/"
           className="flex items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/60"

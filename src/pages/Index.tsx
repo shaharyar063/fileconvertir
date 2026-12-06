@@ -2,7 +2,9 @@ import { Link } from 'react-router-dom';
 import { HeroConverter } from '@/components/HeroConverter';
 import { converterRoutes } from '@/lib/converters';
 import { getHomepageSEO } from '@/lib/seo-content';
-import { Image, FileText, Music, Film, Type, Archive } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { CategoryIcon } from '@/components/CategoryIcon';
+import { SHELL_CATEGORIES } from '@/lib/shell-data';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import { useDocumentHead } from '@/hooks/use-document-head';
 import { buildFAQSchema, buildHowToSchema, buildWebAppSchema, buildWebSiteSchema } from '@/lib/seo-jsonld';
@@ -13,26 +15,27 @@ import { HowItWorksFigure, CategoryBarsFigure, PrivacyPathFigure } from '@/compo
 const homeSeo = getHomepageSEO();
 const { howItWorks, comparison, limits } = homeSeo.content;
 
-const categories = [
-  { key: 'Image', icon: Image, label: 'Images', picks: ['png-to-jpg', 'webp-to-jpg', 'jpg-to-pdf', 'svg-to-png'] },
-  { key: 'Document', icon: FileText, label: 'Documents', picks: ['docx-to-pdf', 'pdf-to-txt', 'docx-to-html', 'md-to-html'] },
-  { key: 'Audio', icon: Music, label: 'Audio', picks: ['wav-to-mp3', 'm4a-to-mp3', 'flac-to-mp3', 'mp3-to-m4a'] },
-  { key: 'Video', icon: Film, label: 'Video', picks: ['mp4-to-mp3', 'mov-to-mp4', 'mkv-to-mp4', 'webm-to-mp4'] },
-  { key: 'Font', icon: Type, label: 'Fonts', picks: ['ttf-to-woff', 'otf-to-woff', 'woff-to-ttf'] },
-  { key: 'Archive', icon: Archive, label: 'Archives', picks: ['zip-to-tar', 'tar-to-zip', 'gz-to-zip'] },
+const POPULAR = [
+  'png-to-jpg', 'jpg-to-png', 'webp-to-jpg', 'jpg-to-pdf', 'docx-to-pdf', 'pdf-to-txt', 'mp4-to-mp3', 'mov-to-mp4',
+  'wav-to-mp3', 'heic-to-jpg', 'svg-to-png', 'gif-to-mp4', 'md-to-html', 'ttf-to-woff', 'webm-to-mp4', 'zip-to-tar',
 ];
+const popular = POPULAR.map((slug) => converterRoutes.find((r) => r.slug === slug)).filter((r): r is NonNullable<typeof r> => Boolean(r)).slice(0, 12);
+const categoryKeyOf = (c: string) => c.toLowerCase() as (typeof SHELL_CATEGORIES)[number]['key'];
 
-/** Full-width section separated by a hairline border. */
+/** Page section with an optional ruled title. */
 function Band({ children, id, label }: { children: ReactNode; id?: string; label?: string }) {
   return (
-    <section id={id} aria-label={label} className="border-b border-border bg-background text-foreground">
-      <div className="mx-auto max-w-3xl px-4 py-14 md:py-16">{children}</div>
+    <section id={id} aria-label={label} className="scroll-mt-20 text-foreground">
+      <div className="mx-auto max-w-4xl px-4 py-10 md:py-12 lg:px-8">{children}</div>
     </section>
   );
 }
 
 const H2 = ({ children }: { children: ReactNode }) => (
-  <h2 className="text-2xl font-extrabold tracking-tight text-foreground md:text-3xl">{children}</h2>
+  <div className="flex items-center gap-4">
+    <h2 className="text-xl font-black tracking-tight text-foreground md:text-2xl">{children}</h2>
+    <span className="h-px flex-1 bg-border" aria-hidden="true" />
+  </div>
 );
 
 export default function Index() {
@@ -56,20 +59,48 @@ export default function Index() {
     <>
       <Band>
         <header>
-          <h1 className="text-4xl font-extrabold tracking-tight text-foreground md:text-5xl">{homeSeo.heading}</h1>
-          <p className="mt-2 max-w-2xl text-xs leading-snug text-muted-foreground">{homeSeo.description}</p>
+          <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-bold text-foreground shadow-sm">
+            <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
+            Private by design · No upload
+          </p>
+          <h1 className="mt-5 text-[2.5rem] font-black leading-[1.02] tracking-[-0.035em] text-foreground md:text-6xl">
+            Free Online <span className="rounded-lg bg-brand px-2 text-brand-foreground [box-decoration-break:clone]">File Converter</span>
+          </h1>
+          <p className="mt-4 max-w-2xl text-lg font-semibold leading-snug text-foreground md:text-xl">
+            Convert files in your browser. Nothing is uploaded.
+          </p>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">{homeSeo.description}</p>
         </header>
         <div className="mt-8">
           <HeroConverter />
         </div>
       </Band>
 
+      <Band id="popular" label="Most used conversions">
+        <H2>Most used</H2>
+        <ol className="mt-6 grid gap-x-8 gap-y-1 sm:grid-cols-2">
+          {popular.map((r, i) => (
+            <li key={r.slug}>
+              <Link
+                to={sitePath(r.slug)}
+                className="group flex items-center gap-3 rounded-[10px] px-2 py-2.5 transition-colors hover:bg-card"
+              >
+                <span className="w-6 text-xs font-black tabular-nums text-muted-foreground">{String(i + 1).padStart(2, '0')}</span>
+                <CategoryIcon category={categoryKeyOf(r.category)} className="h-9 w-9" />
+                <span className="flex-1 text-sm font-bold text-foreground">{r.label.replace('→', 'to')}</span>
+                <ArrowUpRight className="h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </Band>
+
       <Band label="How it works">
         <H2>How to convert a file online</H2>
         <ol className="mt-8 grid gap-4 md:grid-cols-3">
           {howItWorks.map((step, i) => (
-            <li key={step.name} className="rounded-xl border border-border p-5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-foreground text-xs font-bold text-background">
+            <li key={step.name} className="rounded-[14px] border border-border bg-card p-5 shadow-sm">
+              <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-brand text-sm font-black text-brand-foreground">
                 {i + 1}
               </span>
               <h3 className="mt-3 text-sm font-bold text-foreground">{step.name}</h3>
@@ -86,39 +117,26 @@ export default function Index() {
           Images, documents, audio, video, fonts and archives. Open a format to see every output it supports.
         </p>
         <CategoryBarsFigure />
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
-          {categories.map((cat) => {
-            const routes = converterRoutes.filter((r) => r.category === cat.key);
-            const formats = [...new Set(routes.map((r) => r.sourceFormat))].sort();
-            const picks = cat.picks
-              .map((slug) => routes.find((r) => r.slug === slug))
-              .filter((r): r is NonNullable<typeof r> => Boolean(r));
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          {SHELL_CATEGORIES.map((cat) => {
+            const routes = converterRoutes.filter((r) => r.category.toLowerCase() === cat.key);
             return (
-              <div key={cat.key} className="rounded-xl border border-border p-5">
+              <div key={cat.key} className="rounded-[14px] border border-border bg-card p-5 shadow-sm">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border">
-                    <cat.icon className="h-4 w-4" />
+                  <CategoryIcon category={cat.key} className="h-10 w-10" />
+                  <div>
+                    <h3 className="text-sm font-black text-foreground">{cat.label}</h3>
+                    <p className="text-xs text-muted-foreground">{cat.count} conversions · {routes.length} pages</p>
                   </div>
-                  <h3 className="text-sm font-bold text-foreground">{cat.label}</h3>
                 </div>
-                <ul className="mt-4 space-y-1.5 text-sm">
-                  {picks.map((r) => (
-                    <li key={r.slug}>
-                      <Link to={sitePath(r.slug)} className="font-medium text-foreground underline-offset-4 hover:underline">
-                        {r.label.replace('→', 'to')}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-4 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-                  All:
-                  {formats.map((f) => (
+                <p className="mt-4 flex flex-wrap gap-1.5">
+                  {cat.formats.map((f) => (
                     <Link
-                      key={f}
-                      to={sitePath(f)}
-                      className="rounded-md border border-border px-1.5 py-0.5 font-medium uppercase text-foreground hover:bg-secondary"
+                      key={f.slug}
+                      to={f.slug}
+                      className="rounded-md border border-border bg-background px-2 py-1 text-[11px] font-black text-foreground transition-colors hover:bg-brand hover:text-brand-foreground"
                     >
-                      {f}
+                      {f.label}
                     </Link>
                   ))}
                 </p>
@@ -135,7 +153,7 @@ export default function Index() {
           JavaScript and WebAssembly, so a private document or a family video never has to leave your device.
         </p>
         <PrivacyPathFigure />
-        <div className="mt-6 overflow-hidden rounded-xl border border-border">
+        <div className="mt-6 overflow-hidden rounded-[14px] border border-border bg-card">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-border bg-secondary">
               <tr>

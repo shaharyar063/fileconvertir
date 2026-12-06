@@ -1,111 +1,130 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /*
- * Simple black & white design system.
- *   White      #FFFFFF  →  hsl(0 0% 100%)
- *   Near-black #0A0A0A  →  hsl(0 0% 4%)
- * Neutral grays are used only for hairline borders, subtle fills and
- * secondary text. Hierarchy comes from type size, weight and spacing.
- * Dark mode is the same system inverted.
+ * Warm paper palette with a yellow accent and pastel tiles, light and dark.
+ * Text is warm near-black on cream; dark mode is the same system inverted.
+ * Colours are HSL channels so Tailwind opacity modifiers work.
  */
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 4%;
+    --background: 43 30% 95%;
+    --foreground: 34 9% 15%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 4%;
+    --card: 45 50% 98%;
+    --card-foreground: 34 9% 15%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 4%;
+    --popover: 45 50% 98%;
+    --popover-foreground: 34 9% 15%;
 
-    --primary: 0 0% 4%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 34 9% 15%;
+    --primary-foreground: 43 30% 95%;
 
-    --secondary: 0 0% 96%;
-    --secondary-foreground: 0 0% 4%;
+    --secondary: 40 27% 91%;
+    --secondary-foreground: 34 9% 15%;
 
-    --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 40%;
+    --muted: 40 27% 91%;
+    --muted-foreground: 40 6% 41%;
 
-    --accent: 0 0% 94%;
-    --accent-foreground: 0 0% 4%;
+    --accent: 40 27% 91%;
+    --accent-foreground: 34 9% 15%;
 
-    --destructive: 0 72% 45%;
+    --destructive: 6 76% 46%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 88%;
-    --input: 0 0% 88%;
-    --ring: 0 0% 4%;
+    --border: 43 9% 85%;
+    --input: 43 9% 85%;
+    --ring: 34 9% 15%;
 
-    --radius: 0.75rem;
+    --radius: 0.625rem;
 
-    --success: 0 0% 4%;
+    --success: 150 84% 28%;
     --success-foreground: 0 0% 100%;
-    --warning: 0 0% 4%;
+    --warning: 38 100% 30%;
     --warning-foreground: 0 0% 100%;
 
-    --cyan: 0 0% 4%;
+    --cyan: 34 9% 15%;
 
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 0 0% 4%;
-    --sidebar-primary: 0 0% 4%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 96%;
-    --sidebar-accent-foreground: 0 0% 4%;
-    --sidebar-border: 0 0% 88%;
-    --sidebar-ring: 0 0% 4%;
+    /* Brand yellow and the shell surfaces */
+    --brand: 46 86% 74%;
+    --brand-foreground: 0 0% 7%;
+    --drop: 43 86% 94%;
+    --shell: 42 28% 93%;
+
+    /* Pastel tiles: category icons and quick links. Dark text sits on all of them. */
+    --tile-blue: 229 66% 78%;
+    --tile-coral: 8 74% 79%;
+    --tile-green: 80 56% 77%;
+    --tile-lavender: 258 56% 85%;
+    --tile-pink: 332 62% 85%;
+    --tile-mint: 146 52% 77%;
+    --tile-orange: 31 83% 78%;
+    --tile-cyan: 187 52% 78%;
+    --tile-yellow: 46 86% 74%;
+    --tile-tan: 35 45% 75%;
+    --tile-foreground: 0 0% 7%;
+
+    --sidebar-background: 42 28% 93%;
+    --sidebar-foreground: 34 9% 15%;
+    --sidebar-primary: 34 9% 15%;
+    --sidebar-primary-foreground: 43 30% 95%;
+    --sidebar-accent: 40 27% 91%;
+    --sidebar-accent-foreground: 34 9% 15%;
+    --sidebar-border: 43 9% 85%;
+    --sidebar-ring: 34 9% 15%;
   }
 
   .dark {
-    --background: 0 0% 4%;
-    --foreground: 0 0% 100%;
+    --background: 36 10% 10%;
+    --foreground: 42 35% 93%;
 
-    --card: 0 0% 4%;
-    --card-foreground: 0 0% 100%;
+    --card: 34 11% 13%;
+    --card-foreground: 42 35% 93%;
 
-    --popover: 0 0% 4%;
-    --popover-foreground: 0 0% 100%;
+    --popover: 34 11% 13%;
+    --popover-foreground: 42 35% 93%;
 
-    --primary: 0 0% 100%;
-    --primary-foreground: 0 0% 4%;
+    --primary: 42 35% 93%;
+    --primary-foreground: 36 10% 10%;
 
-    --secondary: 0 0% 12%;
-    --secondary-foreground: 0 0% 100%;
+    --secondary: 33 11% 16%;
+    --secondary-foreground: 42 35% 93%;
 
-    --muted: 0 0% 12%;
-    --muted-foreground: 0 0% 65%;
+    --muted: 33 11% 16%;
+    --muted-foreground: 40 9% 62%;
 
-    --accent: 0 0% 15%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 33 11% 16%;
+    --accent-foreground: 42 35% 93%;
 
-    --destructive: 0 80% 60%;
-    --destructive-foreground: 0 0% 4%;
+    --destructive: 6 82% 66%;
+    --destructive-foreground: 36 10% 10%;
 
-    --border: 0 0% 20%;
-    --input: 0 0% 20%;
-    --ring: 0 0% 100%;
+    --border: 40 6% 21%;
+    --input: 40 6% 21%;
+    --ring: 42 35% 93%;
 
-    --success: 0 0% 100%;
-    --success-foreground: 0 0% 4%;
-    --warning: 0 0% 100%;
-    --warning-foreground: 0 0% 4%;
+    --success: 146 52% 62%;
+    --success-foreground: 36 10% 10%;
+    --warning: 40 80% 65%;
+    --warning-foreground: 36 10% 10%;
 
-    --cyan: 0 0% 100%;
+    --cyan: 42 35% 93%;
 
-    --sidebar-background: 0 0% 4%;
-    --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 0 0% 100%;
-    --sidebar-primary-foreground: 0 0% 4%;
-    --sidebar-accent: 0 0% 12%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 0 0% 20%;
-    --sidebar-ring: 0 0% 100%;
+    --brand: 46 86% 74%;
+    --brand-foreground: 0 0% 7%;
+    --drop: 42 25% 13%;
+    --shell: 30 11% 7%;
+
+    --sidebar-background: 30 11% 7%;
+    --sidebar-foreground: 42 35% 93%;
+    --sidebar-primary: 42 35% 93%;
+    --sidebar-primary-foreground: 36 10% 10%;
+    --sidebar-accent: 33 11% 16%;
+    --sidebar-accent-foreground: 42 35% 93%;
+    --sidebar-border: 40 6% 21%;
+    --sidebar-ring: 42 35% 93%;
   }
 }
 

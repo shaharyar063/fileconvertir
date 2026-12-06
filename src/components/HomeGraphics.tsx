@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { conversionMap } from '@/lib/conversion-map';
+import { SHELL_CATEGORIES } from '@/lib/shell-data';
 
 /** Original diagrams for the homepage. Theme colours, text alternatives and captions. */
 
@@ -63,20 +63,8 @@ export function HowItWorksFigure() {
   );
 }
 
-const CATEGORY_NAMES: Record<string, string> = {
-  image: 'Images',
-  document: 'Documents',
-  audio: 'Audio',
-  video: 'Video',
-  font: 'Fonts',
-  archive: 'Archives',
-};
-
-/** Number of supported conversions in each category, counted from the conversion map. */
 function categoryCounts(): { key: string; label: string; count: number }[] {
-  const counts = new Map<string, number>();
-  for (const e of conversionMap) counts.set(e.category, (counts.get(e.category) ?? 0) + e.targets.length);
-  return Object.keys(CATEGORY_NAMES).map((key) => ({ key, label: CATEGORY_NAMES[key], count: counts.get(key) ?? 0 }));
+  return SHELL_CATEGORIES.map((c) => ({ key: c.key, label: c.label, count: c.count }));
 }
 
 export function CategoryBarsFigure() {

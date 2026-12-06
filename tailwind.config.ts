@@ -15,7 +15,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['"Inter"', "system-ui", "sans-serif"],
+        sans: ['"Inter Variable"', '"Helvetica Neue"', "Arial", "system-ui", "sans-serif"],
+        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -58,6 +59,25 @@ export default {
         warning: {
           DEFAULT: "hsl(var(--warning))",
           foreground: "hsl(var(--warning-foreground))",
+        },
+        brand: {
+          DEFAULT: "hsl(var(--brand))",
+          foreground: "hsl(var(--brand-foreground))",
+        },
+        drop: "hsl(var(--drop))",
+        shell: "hsl(var(--shell))",
+        tile: {
+          blue: "hsl(var(--tile-blue))",
+          coral: "hsl(var(--tile-coral))",
+          green: "hsl(var(--tile-green))",
+          lavender: "hsl(var(--tile-lavender))",
+          pink: "hsl(var(--tile-pink))",
+          mint: "hsl(var(--tile-mint))",
+          orange: "hsl(var(--tile-orange))",
+          cyan: "hsl(var(--tile-cyan))",
+          yellow: "hsl(var(--tile-yellow))",
+          tan: "hsl(var(--tile-tan))",
+          foreground: "hsl(var(--tile-foreground))",
         },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
