@@ -15,7 +15,7 @@ const LINE = 'hsl(var(--border))';
 
 function Figure({ caption, children }: { caption: string; children: ReactNode }) {
   return (
-    <figure className="my-6 rounded-xl border border-border bg-card p-4 md:p-5">
+    <figure className="my-6 rounded-[14px] border border-border bg-card p-4 shadow-sm md:p-5">
       {children}
       <figcaption className="mt-3 text-xs leading-relaxed text-muted-foreground">{caption}</figcaption>
     </figure>

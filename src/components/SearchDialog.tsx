@@ -33,6 +33,13 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
 
   useEffect(() => setActive(0), [q]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const go = (i: Item | undefined) => {
@@ -57,14 +64,13 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Escape') onClose();
-              else if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(a + 1, results.length - 1)); }
+              if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(a + 1, results.length - 1)); }
               else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
               else if (e.key === 'Enter') go(results[active]);
             }}
             placeholder="Search converters, e.g. png to pdf"
             aria-label="Search converters"
-            className="h-12 flex-1 bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground"
+            className="h-12 flex-1 bg-transparent focus-visible:outline-none text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground"
           />
           <kbd className="rounded-md border border-border px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground">Esc</kbd>
         </div>

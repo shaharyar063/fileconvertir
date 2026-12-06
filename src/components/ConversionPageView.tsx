@@ -13,8 +13,8 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/
 import { useDocumentHead } from '@/hooks/use-document-head';
 import { buildFAQSchema, buildBreadcrumbSchema, buildHowToSchema, absoluteUrl } from '@/lib/seo-jsonld';
 
-const H2 = 'text-xl font-extrabold text-foreground md:text-2xl';
-const PROSE = 'text-sm leading-relaxed text-muted-foreground md:text-[15px]';
+const H2 = "flex items-center gap-4 text-xl font-black tracking-tight text-foreground after:h-px after:flex-1 after:bg-border after:content-[''] md:text-2xl";
+const PROSE = 'text-[15px] leading-7 text-foreground/80';
 
 /**
  * Conversion page: H1 + short description + tool, then exactly four content
@@ -61,13 +61,13 @@ export function ConversionPageView({ route, page }: { route: ConverterRoute; pag
   });
 
   return (
-    <article className="mx-auto max-w-3xl px-4 py-8">
+    <article className="mx-auto max-w-3xl px-4 py-10 md:py-12 lg:px-8">
       {/* Above the tool: the H1 and a short description only */}
       <header>
-        <h1 className="text-3xl font-extrabold text-foreground md:text-4xl">
+        <h1 className="text-[2rem] font-black leading-[1.05] tracking-[-0.03em] text-foreground md:text-5xl">
           {isGuidePair ? page.heading : customTitle}
         </h1>
-        <p className="mt-2 text-xs leading-snug text-muted-foreground">
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
           {isGuidePair
             ? page.description
             : 'Add your files, pick the output format and convert. Everything runs in your browser, so nothing is uploaded.'}
@@ -161,7 +161,7 @@ export function ConversionPageView({ route, page }: { route: ConverterRoute; pag
         <Accordion type="single" collapsible className="mt-4">
           {page.faqs.map((faq, i) => (
             <AccordionItem key={faq.q} value={`faq-${i}`}>
-              <AccordionTrigger className="text-left text-sm text-foreground hover:no-underline">{faq.q}</AccordionTrigger>
+              <AccordionTrigger className="text-left text-sm font-bold text-foreground hover:no-underline">{faq.q}</AccordionTrigger>
               <AccordionContent className="text-sm leading-relaxed text-muted-foreground">{faq.a}</AccordionContent>
             </AccordionItem>
           ))}
@@ -176,7 +176,7 @@ export function ConversionPageView({ route, page }: { route: ConverterRoute; pag
             <Link
               key={r.slug}
               to={sitePath(r.slug)}
-              className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary"
+              className="flex items-center justify-between rounded-[10px] border border-border bg-card px-3 py-3 text-sm font-bold text-foreground shadow-sm transition-colors hover:border-transparent hover:bg-brand hover:text-brand-foreground"
             >
               <span>{formatLabel(r.sourceFormat)} to {formatLabel(r.targetFormat)}</span>
               <ArrowRight className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
