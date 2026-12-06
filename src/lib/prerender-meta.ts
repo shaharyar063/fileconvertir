@@ -28,6 +28,8 @@ export interface PrerenderPageMeta {
   jsonLd?: object[];
   /** Emit robots noindex,follow (thin template pages). */
   noindex?: boolean;
+  /** Visible description under the H1: when set, the static shell shows the heading at once (and the hidden copy drops its own). */
+  intro?: string;
   /** Static, crawlable body content placed inside #root (replaced by React on load). */
   bodyHtml?: string;
 }
@@ -103,6 +105,7 @@ export function getAllPrerenderPages(): PrerenderPageMeta[] {
       description: home.metaDescription,
       canonical: `${SITE_URL}/`,
       heading: home.heading,
+      intro: home.description,
       bodyHtml: buildBodyHtml({
         heading: home.heading,
         description: home.description,
@@ -126,6 +129,7 @@ export function getAllPrerenderPages(): PrerenderPageMeta[] {
         description: page.metaDescription,
         canonical: absoluteUrl(route.slug),
         heading: page.heading,
+        intro: page.description,
         jsonLd: [
           buildHowToSchema(`How to convert ${pair}`, page.steps),
           buildFAQSchema(page.faqs),
@@ -149,6 +153,7 @@ export function getAllPrerenderPages(): PrerenderPageMeta[] {
       description: seo.metaDescription,
       canonical: absoluteUrl(source),
       heading: seo.heading,
+      intro: seo.description,
       bodyHtml: buildBodyHtml({ heading: seo.heading, description: seo.description, paragraphs: [seo.details, seo.longDescription], list: seo.useCases, faqs: seo.faqs }),
       jsonLd: [
         buildFAQSchema(seo.faqs),
@@ -168,6 +173,7 @@ export function getAllPrerenderPages(): PrerenderPageMeta[] {
       description: seo.metaDescription,
       canonical: absoluteUrl(page.slug),
       heading: seo.heading,
+      intro: seo.description,
       bodyHtml: buildBodyHtml({ heading: seo.heading, description: seo.description, paragraphs: [seo.details, seo.longDescription], list: seo.useCases, faqs: seo.faqs }),
       jsonLd: [
         buildFAQSchema(seo.faqs),
@@ -209,18 +215,29 @@ export function escapeHtml(value: string): string {
  * while the JavaScript loads so the page is never blank and nothing jumps when
  * React takes over.
  */
-const HEADER_SHELL = `<header class="bg-background text-foreground border-b border-border sticky top-0 z-50">
-      <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-        <a href="/" class="flex items-center gap-2.5 group rounded-lg px-1" aria-label="FileConvertir — Home">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" class="h-7 w-7 shrink-0" aria-hidden="true"><rect width="32" height="32" rx="7" fill="hsl(var(--foreground))"/><path d="M25 10 L17 15 L17 12.5 L5 12.5 L5 7.5 L17 7.5 L17 5 Z" fill="hsl(var(--background))"/><path d="M7 22 L15 17 L15 19.5 L27 19.5 L27 24.5 L15 24.5 L15 27 Z" fill="hsl(var(--background))"/></svg>
-          <span class="text-base font-extrabold tracking-tight text-foreground">FileConvertir</span>
-        </a>
-        <nav class="flex items-center gap-2" aria-label="Site navigation">
-          <a href="/#categories" class="inline-flex items-center rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-wider text-foreground">All Formats</a>
-          <span class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-foreground" aria-hidden="true"><svg viewBox="0 0 24 24" class="h-5 w-5"><defs><clipPath id="shell-tt"><circle cx="12" cy="12" r="11"/></clipPath></defs><g clip-path="url(#shell-tt)"><rect x="0" y="0" width="12" height="24" fill="hsl(var(--foreground))"/><rect x="12" y="0" width="12" height="24" fill="hsl(var(--background))"/></g><circle cx="12" cy="12" r="11" fill="none" stroke="hsl(var(--foreground))" stroke-width="1.5"/></svg></span>
-        </nav>
+const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" class="h-8 w-8 shrink-0" aria-hidden="true"><rect width="32" height="32" rx="7" fill="hsl(var(--foreground))"/><path d="M25 10 L17 15 L17 12.5 L5 12.5 L5 7.5 L17 7.5 L17 5 Z" fill="hsl(var(--background))"/><path d="M7 22 L15 17 L15 19.5 L27 19.5 L27 24.5 L15 24.5 L15 27 Z" fill="hsl(var(--background))"/></svg>`;
+const HEADER_SHELL = `<aside class="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r border-border bg-shell lg:flex">
+      <div class="flex h-14 items-center px-4">
+        <a href="/" class="flex items-center gap-2.5 rounded-[10px]" aria-label="FileConvertir — Home">LOGO<span class="text-[17px] font-black tracking-tight text-foreground">FileConvertir</span></a>
       </div>
-    </header>`;
+    </aside>
+    <header class="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background/90 px-4 lg:px-8">
+      <a href="/" class="flex items-center gap-2.5 rounded-[10px] lg:hidden" aria-label="FileConvertir — Home">LOGO<span class="text-[17px] font-black tracking-tight text-foreground">FileConvertir</span></a>
+    </header>`.split('LOGO').join(LOGO_SVG);
+
+/** Static copy of the page's H1 and description (same classes as the React page), so text paints before the script runs. */
+function introShell(page: PrerenderPageMeta): string {
+  const h = escapeHtml(page.heading);
+  const d = escapeHtml(page.intro ?? '');
+  if (page.path === '') {
+    const accent = 'File Converter';
+    const h1 = page.heading.endsWith(accent)
+      ? `${escapeHtml(page.heading.slice(0, -accent.length))}<span class="rounded-lg bg-brand px-2 text-brand-foreground [box-decoration-break:clone]">${accent}</span>`
+      : h;
+    return `<section class="text-foreground"><div class="mx-auto max-w-4xl px-4 py-10 md:py-12 lg:px-8"><header><p class="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-bold text-foreground shadow-sm"><span class="h-2 w-2 rounded-full bg-success" aria-hidden="true"></span>Private by design · No upload</p><h1 class="mt-5 text-[2.5rem] font-black leading-[1.02] tracking-[-0.035em] text-foreground md:text-6xl">${h1}</h1><p class="mt-4 max-w-2xl text-lg font-semibold leading-snug text-foreground md:text-xl">Convert files in your browser. Nothing is uploaded.</p><p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">${d}</p></header></div></section>`;
+  }
+  return `<article class="mx-auto max-w-3xl px-4 py-10 md:py-12 lg:px-8"><header><h1 class="text-[2rem] font-black leading-[1.05] tracking-[-0.03em] text-foreground md:text-5xl">${h}</h1><p class="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">${d}</p></header></article>`;
+}
 
 export function injectPageMeta(html: string, page: PrerenderPageMeta): string {
   const title = escapeHtml(page.title);
@@ -276,7 +293,7 @@ export function injectPageMeta(html: string, page: PrerenderPageMeta): string {
   // Visually hidden (not display:none): crawlers and screen readers still get the
   // full content, but users never see an unstyled flash before React mounts.
   const body = `<div data-prerender="true" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0">
-      ${page.bodyHtml ?? `<h1>${heading}</h1><p>${description}</p>`}
+      ${page.intro ? (page.bodyHtml ?? '').replace(/^<h1>[\s\S]*?<\/h1>\s*<p>[\s\S]*?<\/p>\n?/, '') : (page.bodyHtml ?? `<h1>${heading}</h1><p>${description}</p>`)}
       <nav aria-label="Site navigation" style="margin-top:2rem">
         <h2 style="font-size:1rem;margin:0 0 0.75rem">All converters</h2>
         <ul style="columns:3;column-gap:1.5rem;font-size:0.75rem;line-height:1.6;list-style:none;padding:0;margin:0">
@@ -287,7 +304,8 @@ export function injectPageMeta(html: string, page: PrerenderPageMeta): string {
 
   if (!out.includes('data-prerender="true"')) {
     // Visible header shell + visually hidden crawler content. React replaces both on mount.
-    const shellHtml = `<div class="flex min-h-screen flex-col bg-background">${HEADER_SHELL}<main class="flex-1"></main></div>`;
+    const [aside, topbar] = HEADER_SHELL.split('</aside>');
+    const shellHtml = `<div class="min-h-screen bg-background">${aside}</aside><div class="flex min-h-screen flex-col lg:pl-[248px]">${topbar}<main class="flex-1">${page.intro ? introShell(page) : ''}</main></div></div>`;
     out = out.replace('<div id="root"></div>', `<div id="root">${shellHtml}${body}</div>`);
   }
 

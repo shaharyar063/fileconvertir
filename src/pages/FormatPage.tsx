@@ -1,6 +1,8 @@
 import { useParams } from 'react-router-dom';
 import { getFormatPageBySlug, converterRoutes } from '@/lib/converters';
-import { getFormatSEO } from '@/lib/seo-content';
+import { SUMMARIES } from '@/lib/seo/summaries.generated';
+import { loadHub } from '@/lib/seo/load';
+import { useLoaded } from '@/hooks/use-loaded';
 import { formatLabel } from '@/lib/format-label';
 import { HeroConverter } from '@/components/HeroConverter';
 import { FormatPageView } from '@/components/FormatPageView';
@@ -10,13 +12,14 @@ import NotFound from './NotFound';
 export default function FormatPage() {
   const { slug } = useParams<{ slug: string }>();
   const page = slug ? getFormatPageBySlug(slug) : undefined;
+  const full = useLoaded(page?.slug ?? '', () => loadHub('target', page?.targetFormat ?? ''));
   if (!page) return <NotFound />;
   const label = formatLabel(page.targetFormat);
 
   return (
     <FormatPageView
       key={page.slug}
-      seo={getFormatSEO(page.targetFormat)}
+      seo={full ?? SUMMARIES.targets[page.targetFormat]}
       path={page.slug}
       format={page.targetFormat}
       convertingHeading={`Converting Files to ${label}`}

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { getFormatPageBySlug, getSourceFormatPage, type ConverterRoute } from '@/lib/converters';
 import type { ConversionPage } from '@/lib/seo/pages/types';
+import type { PageSummary } from '@/lib/seo/summaries.generated';
 import { formatLabel } from '@/lib/format-label';
 import { getRelatedConverters } from '@/lib/site-navigation';
 import { sitePath } from '@/lib/site-url';
@@ -13,14 +14,24 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/
 import { useDocumentHead } from '@/hooks/use-document-head';
 import { buildFAQSchema, buildBreadcrumbSchema, buildHowToSchema, absoluteUrl } from '@/lib/seo-jsonld';
 
-const H2 = 'text-xl font-extrabold text-foreground md:text-2xl';
-const PROSE = 'text-sm leading-relaxed text-muted-foreground md:text-[15px]';
+const H2 = "flex items-center gap-4 text-xl font-black tracking-tight text-foreground after:h-px after:flex-1 after:bg-border after:content-[''] md:text-2xl";
+const PROSE = 'text-[15px] leading-7 text-foreground/80';
 
 /**
  * Conversion page: H1 + short description + tool, then exactly four content
  * sections (how to, understanding, why and when, FAQ) and related links.
  */
-export function ConversionPageView({ route, page }: { route: ConverterRoute; page: ConversionPage }) {
+export function ConversionPageView({
+  route,
+  summary,
+  page,
+}: {
+  route: ConverterRoute;
+  /** Heading and description: available at once, so the tool renders immediately. */
+  summary: PageSummary;
+  /** The long guide text, once it has loaded. */
+  page?: ConversionPage;
+}) {
   const source = formatLabel(route.sourceFormat);
   const target = formatLabel(route.targetFormat);
   const pair = `${source} to ${target}`;
@@ -40,36 +51,37 @@ export function ConversionPageView({ route, page }: { route: ConverterRoute; pag
       : 'Free Online File Converter';
 
   const jsonLd = useMemo(
-    () => [
-      buildHowToSchema(`How to convert ${pair}`, page.steps),
-      buildFAQSchema(page.faqs),
-      buildBreadcrumbSchema([
-        { name: 'Home', url: absoluteUrl() },
-        { name: `${source} converter`, url: absoluteUrl(route.sourceFormat) },
-        { name: page.heading, url: absoluteUrl(route.slug) },
-      ]),
-    ],
+    () =>
+      page && [
+        buildHowToSchema(`How to convert ${pair}`, page.steps),
+        buildFAQSchema(page.faqs),
+        buildBreadcrumbSchema([
+          { name: 'Home', url: absoluteUrl() },
+          { name: `${source} converter`, url: absoluteUrl(route.sourceFormat) },
+          { name: page.heading, url: absoluteUrl(route.slug) },
+        ]),
+      ],
     [page, pair, source, route],
   );
 
   useDocumentHead({
-    title: isGuidePair ? page.title : `${customTitle} — FileConvertir`,
-    description: isGuidePair ? page.metaDescription : 'Convert files in your browser. Nothing is uploaded.',
+    title: isGuidePair ? summary.title : `${customTitle} — FileConvertir`,
+    description: isGuidePair ? summary.metaDescription : 'Convert files in your browser. Nothing is uploaded.',
     canonical: absoluteUrl(route.slug),
     jsonLd: isGuidePair ? jsonLd : undefined,
     noindex: !isGuidePair,
   });
 
   return (
-    <article className="mx-auto max-w-3xl px-4 py-8">
+    <article className="mx-auto max-w-3xl px-4 py-10 md:py-12 lg:px-8">
       {/* Above the tool: the H1 and a short description only */}
       <header>
-        <h1 className="text-3xl font-extrabold text-foreground md:text-4xl">
-          {isGuidePair ? page.heading : customTitle}
+        <h1 className="text-[2rem] font-black leading-[1.05] tracking-[-0.03em] text-foreground md:text-5xl">
+          {isGuidePair ? summary.heading : customTitle}
         </h1>
-        <p className="mt-2 text-xs leading-snug text-muted-foreground">
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
           {isGuidePair
-            ? page.description
+            ? summary.description
             : 'Add your files, pick the output format and convert. Everything runs in your browser, so nothing is uploaded.'}
         </p>
       </header>
@@ -108,7 +120,9 @@ export function ConversionPageView({ route, page }: { route: ConverterRoute; pag
         </nav>
       )}
 
-      {isGuidePair && (
+      {isGuidePair && !page && <div className="min-h-screen" aria-hidden="true" />}
+
+      {isGuidePair && page && (
         <>
 
       {/* 1. How to */}
@@ -161,7 +175,7 @@ export function ConversionPageView({ route, page }: { route: ConverterRoute; pag
         <Accordion type="single" collapsible className="mt-4">
           {page.faqs.map((faq, i) => (
             <AccordionItem key={faq.q} value={`faq-${i}`}>
-              <AccordionTrigger className="text-left text-sm text-foreground hover:no-underline">{faq.q}</AccordionTrigger>
+              <AccordionTrigger className="text-left text-sm font-bold text-foreground hover:no-underline">{faq.q}</AccordionTrigger>
               <AccordionContent className="text-sm leading-relaxed text-muted-foreground">{faq.a}</AccordionContent>
             </AccordionItem>
           ))}
@@ -176,7 +190,7 @@ export function ConversionPageView({ route, page }: { route: ConverterRoute; pag
             <Link
               key={r.slug}
               to={sitePath(r.slug)}
-              className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary"
+              className="flex items-center justify-between rounded-[10px] border border-border bg-card px-3 py-3 text-sm font-bold text-foreground shadow-sm transition-colors hover:border-transparent hover:bg-brand hover:text-brand-foreground"
             >
               <span>{formatLabel(r.sourceFormat)} to {formatLabel(r.targetFormat)}</span>
               <ArrowRight className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />

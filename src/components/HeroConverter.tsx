@@ -172,7 +172,7 @@ export function HeroConverter({
       />
 
       {/* Format Pickers */}
-      <div className="rounded-2xl border border-border bg-card p-5 md:p-6">
+      <div className="rounded-[14px] border border-border bg-card p-4 shadow-sm md:p-5">
         <div className="flex items-end gap-3">
           <FormatPickerDropdown
             label="Convert"
@@ -195,8 +195,8 @@ export function HeroConverter({
 
       {/* Files & Conversion */}
       <div
-        className={`rounded-2xl border bg-card p-5 transition-colors md:p-6 ${
-          isDragging ? 'border-primary bg-secondary' : 'border-border'
+        className={`rounded-[14px] border-2 p-5 transition-colors md:p-7 ${
+          isDragging ? 'border-solid border-foreground bg-brand/30' : 'border-dashed border-foreground/25 bg-drop'
         }`}
         onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
         onDragLeave={(e) => {
@@ -238,20 +238,27 @@ export function HeroConverter({
 
         {/* Empty state: upload prompt */}
         {!hasFiles && (
-          <button
-            type="button"
-            onClick={handleSelectFromComputer}
-            className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-primary-foreground transition-all hover:brightness-110 active:scale-[0.98]"
-          >
-            <Plus className="h-4 w-4" />
-            Select Files
-          </button>
-        )}
-
-        {!hasFiles && (
-          <p className="mt-2 text-center text-xs text-muted-foreground">
-            Drop files here or browse · Up to {MAX_BATCH_FILES} files per batch · 100MB each
-          </p>
+          <div className="flex flex-col items-center text-center">
+            <span
+              aria-hidden="true"
+              className="flex h-14 w-14 -rotate-6 items-center justify-center rounded-[14px] bg-brand text-brand-foreground shadow-sm"
+            >
+              <Plus className="h-7 w-7" strokeWidth={2.5} />
+            </span>
+            <p className="mt-4 text-xl font-black tracking-tight text-foreground md:text-2xl">Drop anything</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Drop files here or browse · Up to {MAX_BATCH_FILES} files per batch · 100MB each
+            </p>
+            <button
+              type="button"
+              onClick={handleSelectFromComputer}
+              className="mt-5 flex h-12 w-full max-w-xs items-center justify-center gap-2 rounded-[10px] bg-brand text-sm font-black text-brand-foreground shadow-sm transition-all hover:brightness-95 active:scale-[0.98]"
+            >
+              <Plus className="h-4 w-4" />
+              Select Files
+            </button>
+            <p className="mt-3 text-[11px] font-semibold text-muted-foreground">Nothing leaves this device</p>
+          </div>
         )}
 
         {/* Overall progress bar */}
@@ -278,7 +285,7 @@ export function HeroConverter({
         {canConvert && (
           <button
             onClick={convertAll}
-            className="mt-4 h-12 w-full rounded-xl bg-primary text-sm font-bold uppercase tracking-wide text-primary-foreground transition-all hover:brightness-110 active:scale-[0.98]"
+            className="mt-4 h-12 w-full rounded-[10px] bg-brand text-sm font-black uppercase tracking-wide text-brand-foreground shadow-sm transition-all hover:brightness-110 active:scale-[0.98]"
           >
             Convert {files.length > 1 ? `${files.length} files` : '1 file'} to {targetFormat.toUpperCase()}
           </button>
@@ -295,7 +302,7 @@ export function HeroConverter({
               {allDone && (
               <button
                 onClick={downloadAllAsZip}
-                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-primary-foreground transition-all hover:brightness-110 active:scale-[0.98]"
+                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[10px] bg-brand text-sm font-black text-brand-foreground shadow-sm transition-all hover:brightness-110 active:scale-[0.98]"
               >
                 {doneCount > 1 ? <PackageOpen className="h-4 w-4" /> : <Download className="h-4 w-4" />}
                 {doneCount > 1

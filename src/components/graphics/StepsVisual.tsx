@@ -53,14 +53,14 @@ export function StepsVisual({ steps, source, target }: { steps: Step[]; source: 
   return (
     <ol className="mt-5 grid gap-3 sm:grid-cols-3">
       {steps.map((step, i) => (
-        <li key={step.name} className="rounded-xl border border-border bg-card p-4">
+        <li key={step.name} className="rounded-[14px] border border-border bg-card p-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+            <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-brand text-sm font-black text-brand-foreground">
               {i + 1}
             </span>
             <StepIcon index={i} source={source} target={target} />
           </div>
-          <h3 className="mt-3 text-sm font-bold text-foreground">{step.name}</h3>
+          <h3 className="mt-3 text-sm font-black text-foreground">{step.name}</h3>
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
         </li>
       ))}

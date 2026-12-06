@@ -1,4 +1,6 @@
 import { Plugin } from 'vite';
+import { readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
 import { converterRoutes, formatPages } from '../src/lib/converters';
 import { absoluteUrl } from '../src/lib/site-url';
 
@@ -6,34 +8,41 @@ export function sitemapPlugin(): Plugin {
   return {
     name: 'generate-sitemap',
     generateBundle() {
-      const now = new Date().toISOString().split('T')[0];
+      const today = new Date().toISOString().split('T')[0];
+      let dates: Record<string, { date: string }> = {};
+      try {
+        dates = JSON.parse(readFileSync(fileURLToPath(new URL('../src/lib/seo/lastmod.json', import.meta.url)), 'utf8'));
+      } catch {
+        /* falls back to today */
+      }
+      const modified = (key: string) => dates[key]?.date ?? today;
       const urls: string[] = [];
 
       urls.push(
-        `  <url><loc>${absoluteUrl()}</loc><lastmod>${now}</lastmod><priority>1.0</priority><changefreq>weekly</changefreq></url>`,
+        `  <url><loc>${absoluteUrl()}</loc><lastmod>${modified('')}</lastmod></url>`,
       );
 
       for (const route of converterRoutes) {
         urls.push(
-          `  <url><loc>${absoluteUrl(route.slug)}</loc><lastmod>${now}</lastmod><priority>0.8</priority><changefreq>monthly</changefreq></url>`,
+          `  <url><loc>${absoluteUrl(route.slug)}</loc><lastmod>${modified(route.slug)}</lastmod></url>`,
         );
       }
 
       const sources = new Set(converterRoutes.map((r) => r.sourceFormat));
       for (const source of sources) {
         urls.push(
-          `  <url><loc>${absoluteUrl(source)}</loc><lastmod>${now}</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>`,
+          `  <url><loc>${absoluteUrl(source)}</loc><lastmod>${modified(source)}</lastmod></url>`,
         );
       }
 
       for (const page of formatPages) {
         urls.push(
-          `  <url><loc>${absoluteUrl(page.slug)}</loc><lastmod>${now}</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>`,
+          `  <url><loc>${absoluteUrl(page.slug)}</loc><lastmod>${modified(page.slug)}</lastmod></url>`,
         );
       }
 
       urls.push(
-        `  <url><loc>${absoluteUrl('privacy')}</loc><lastmod>${now}</lastmod><priority>0.3</priority><changefreq>yearly</changefreq></url>`,
+        `  <url><loc>${absoluteUrl('privacy')}</loc><lastmod>${modified('privacy')}</lastmod></url>`,
       );
 
       const sitemap = `<?xml version="1.0" encoding="UTF-8"?>

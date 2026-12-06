@@ -113,6 +113,7 @@ export function getAllSitewideNavLinks(): NavLink[] {
   };
   const out: NavLink[] = [];
   add({ href: '/', label: 'Home' });
+  add({ href: '/privacy/', label: 'Privacy Policy' });
   for (const section of getSourceHubSections()) {
     section.links.forEach(add);
   }
